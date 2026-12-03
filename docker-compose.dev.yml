@@ -1,5 +1,5 @@
 # Developer extras. Use together with the main file:
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
+
 
 services:
   db:
