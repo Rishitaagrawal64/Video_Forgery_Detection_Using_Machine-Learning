@@ -82,7 +82,7 @@ export default function App() {
   }
 
   const res = job?.result;
-  const inProgress = job && job.status !== "completed" && job.status !== "failed";
+  const inProgress = busy && job && job.status !== "completed" && job.status !== "failed";
 
   return (
     <main className="mx-auto max-w-xl p-4 sm:p-8">

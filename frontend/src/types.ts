@@ -1,5 +1,5 @@
 export type JobStatus = "uploaded" | "processing" | "completed" | "failed";
-//
+
 export interface AnalysisResult {
   label: "REAL" | "AI_GENERATED_FORGED";
   forged_probability: number;
