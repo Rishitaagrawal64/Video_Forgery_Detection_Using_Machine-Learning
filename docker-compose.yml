@@ -1,6 +1,7 @@
 # Starts PostgreSQL + API + web UI:   docker compose up --build
 #   UI:  http://localhost:3000        API docs: http://localhost:8000/docs
 # Database password comes from a .env file next to this file:  POSTGRES_PASSWORD=choose_a_password
+# (use letters/digits only - it is placed inside a connection URL)
 services:
   db:
     image: postgres:16-alpine
@@ -18,7 +19,10 @@ services:
       retries: 10
 
   api:
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_TORCH: ${INSTALL_TORCH:-false}
     restart: unless-stopped
     depends_on:
       db:
@@ -26,10 +30,19 @@ services:
     environment:
       FORGERY_DATABASE_URL: postgresql+psycopg://forgery:${POSTGRES_PASSWORD}@db:5432/forgery
       FORGERY_PREDICTOR: ${FORGERY_PREDICTOR:-heuristic}
+      FORGERY_MODEL_PATH: ${FORGERY_MODEL_PATH:-}
+      FORGERY_NORMALIZE_MODE: ${FORGERY_NORMALIZE_MODE:-unit}
+      FORGERY_DETECT_FACES: ${FORGERY_DETECT_FACES:-false}
+      FORGERY_AGGREGATION: ${FORGERY_AGGREGATION:-mean}
       FORGERY_MAX_UPLOAD_MB: "50"
       FORGERY_DECISION_THRESHOLD: ${FORGERY_DECISION_THRESHOLD:-0.5}
-    # To use the trained model, uncomment, then set FORGERY_PREDICTOR=torch and
-    # FORGERY_MODEL_PATH=/srv/models/forgery_resnet18.pt (plus the other values from the README) in .env
+    # Only variables listed under "environment" reach the container (a .env file next to this one is used for
+    # ${...} substitution only). To use the trained model:
+    #   1. uncomment the volume below
+    #   2. put these in .env:  INSTALL_TORCH=true  FORGERY_PREDICTOR=torch
+    #        FORGERY_MODEL_PATH=/srv/models/forgery_resnet18.pt  FORGERY_NORMALIZE_MODE=imagenet
+    #        FORGERY_DETECT_FACES=true  FORGERY_DECISION_THRESHOLD=<"threshold" from ml/out/metrics.json>
+    #   3. docker compose up --build
     # volumes:
     #   - ./ml/out:/srv/models:ro
     ports:

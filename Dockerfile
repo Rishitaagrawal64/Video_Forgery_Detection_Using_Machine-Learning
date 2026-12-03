@@ -15,6 +15,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Optional: add CPU-only PyTorch so FORGERY_PREDICTOR=torch works inside the container.
+# Off by default to keep the image small. Enable with INSTALL_TORCH=true in .env (docker compose) or
+# `docker build --build-arg INSTALL_TORCH=true .`
+ARG INSTALL_TORCH=false
+RUN if [ "$INSTALL_TORCH" = "true" ]; then \
+        pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu; \
+    fi
+
 # Copy source code and helper scripts
 COPY app ./app
 COPY scripts ./scripts
