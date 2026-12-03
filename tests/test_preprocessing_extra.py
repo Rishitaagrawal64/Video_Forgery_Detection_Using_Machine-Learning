@@ -61,3 +61,15 @@ def test_unknown_normalize_mode_is_rejected():
 
 def test_resize_output_shape(frame):
     assert pre.resize_frame(frame, 64).shape == (64, 64, 3)
+
+
+def test_unloadable_cascade_raises_a_clear_error(monkeypatch):
+    class EmptyCascade:
+        def empty(self):
+            return True
+
+    monkeypatch.setattr(pre, "_face_cascade", None)
+    monkeypatch.setattr(pre.cv2, "CascadeClassifier", lambda _path: EmptyCascade())
+    with pytest.raises(RuntimeError, match="Haar face cascade"):
+        pre.ensure_face_detector()
+    assert pre._face_cascade is None  # a failed load must not be cached
