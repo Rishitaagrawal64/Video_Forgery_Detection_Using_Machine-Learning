@@ -1,12 +1,24 @@
-# AI-Generated Video Forgery Detection (SKIT CSE 2026-27)
+# AI-Generated Video Forgery Detection Using Machine Learning
 
-CNN-based system that analyses video frames and classifies a video as `REAL` or `AI_GENERATED_FORGED`.
+> **Important model limitation:** The repository does not include trained model weights. The default `heuristic` predictor is an integration-test placeholder based on image sharpness; it is **not a reliable deepfake detector**. A genuine CNN prediction requires training the ResNet18 model on a suitable labelled dataset and configuring `FORGERY_PREDICTOR=torch` with its model path. Do not present placeholder outputs as validated detection results.
+
+Machine-learning-based system using a CNN (ResNet18) that analyses video frames and classifies a video as `REAL` or `AI_GENERATED_FORGED`.
 
 ```
 React UI  ->  FastAPI (upload -> analyze -> poll)  ->  frame sampling -> preprocessing -> ResNet18 -> aggregation
 ```
 
-## Quick start (backend)
+## Quick start on Windows (VS Code)
+1. Install Python 3.11 or 3.12 and Node.js 20.19+ (or 22.12+).
+2. Extract the ZIP and open the project folder in VS Code.
+3. Double-click `setup_windows.bat` once.
+4. Start the backend with `run_backend.bat` and keep that terminal open. API docs: http://127.0.0.1:8000/docs
+5. In another terminal, run `run_frontend.bat`. Open the Vite URL shown (normally http://localhost:5173).
+6. Run `run_tests.bat` to execute the backend tests and lint check.
+
+The frontend uses `http://localhost:8000/api/v1` by default. The default predictor is demo-only until trained model weights are supplied.
+
+## Quick start (backend, macOS/Linux)
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
