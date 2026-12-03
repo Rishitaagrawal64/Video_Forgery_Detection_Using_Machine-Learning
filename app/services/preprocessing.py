@@ -13,9 +13,23 @@ _face_cascade: cv2.CascadeClassifier | None = None
 def _get_face_cascade() -> cv2.CascadeClassifier:
     global _face_cascade
     if _face_cascade is None:
-        path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-        _face_cascade = cv2.CascadeClassifier(path)
+        base = getattr(getattr(cv2, "data", None), "haarcascades", "")
+        path = base + "haarcascade_frontalface_default.xml"
+        cascade = cv2.CascadeClassifier(path)
+        # OpenCV does not raise for a missing/unreadable file: it returns an empty classifier whose
+        # detectMultiScale() later fails with an unhelpful assertion error. Fail here with a clear message instead.
+        if cascade.empty():
+            raise RuntimeError(
+                f"Could not load the Haar face cascade from {path!r}. Install opencv-python-headless>=4.8,<5 "
+                "(newer OpenCV builds do not ship the cascade files) or set FORGERY_DETECT_FACES=false."
+            )
+        _face_cascade = cascade
     return _face_cascade
+
+
+def ensure_face_detector() -> None:
+    """Load the face cascade now, so a broken install fails at startup instead of on the first request."""
+    _get_face_cascade()
 
 
 def crop_face(frame: np.ndarray, margin: float = 0.25) -> np.ndarray:
